@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>稿前检 · 发布前 60 秒，先过一遍审</title>
 <meta name="description" content="面向公众号、小红书、抖音、视频号创作者的中文文案合规与适老化体检工具。检测广告法极限词、功效与金融承诺、导流红线、标题党，一键给出净化改写版。">
+<meta name="keywords" content="广告法极限词检测,文案合规检查,公众号排版,适老化,小红书违禁词,发布前自查,中文内容审核">
+<meta property="og:type" content="website">
+<meta property="og:title" content="稿前检 · 发布前 60 秒，先过一遍审">
+<meta property="og:description" content="中文文案合规与适老化体检台：极限词、功效承诺、导流红线、长句难读，一键出净化稿。纯本地运行，免费可用。">
+<meta property="og:url" content="https://draftcheck-cn.app.workbuddy.host/?sharecode=4RMOQIY6AO">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://draftcheck-cn.app.workbuddy.host/?sharecode=4RMOQIY6AO">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"稿前检 DraftCheck","description":"中文内容发布前合规与适老化体检工具","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}</script>
 <style>
 :root{
   --bg:#f6f5f1; --surface:#ffffff; --surface-2:#faf9f6; --ink:#161a20; --ink-2:#4b5360;
@@ -177,6 +185,14 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;colo
           <button type="button" data-sample="finance">理财承诺文案</button>
           <button type="button" data-sample="elder">适老化科普稿</button>
         </div>
+        <details id="customBox" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:650;color:var(--brand)">＋ 自定义敏感词库（企业/品牌词，本地保存）</summary>
+          <div class="row mt" style="margin-top:10px">
+            <input type="text" id="f-custom" placeholder="输入要拦截的词，多个用逗号分隔" style="flex:1;min-width:180px">
+            <button class="btn sm" id="btnAddCustom">添加</button>
+          </div>
+          <div id="customList" class="history" style="margin-top:8px"></div>
+        </details>
         <div id="historyBox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
           <div style="font-size:11px;font-weight:650;color:var(--ink-3)">最近体检</div><div id="history" class="history"></div>
         </div>
@@ -202,10 +218,21 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;colo
             <div class="subhead" style="display:flex;justify-content:space-between;align-items:center"><span>净化改写版</span><button class="btn sm primary" id="btnCopyClean">复制净化稿</button></div>
             <div id="cleanPreview" class="preview"></div>
           </div>
-          <div class="row mt"><button class="btn sm" id="btnCopyReport">复制体检报告</button><button class="btn sm" id="btnHighlight">查看高亮原文</button></div>
+          <div class="row mt"><button class="btn sm" id="btnCopyReport">复制体检报告</button><button class="btn sm" id="btnExportHtml">导出 HTML 报告</button><button class="btn sm" id="btnHighlight">查看高亮原文</button><button class="btn sm" id="btnElder">长辈视角预览</button></div>
           <div id="hlWrap" class="hidden"><div class="subhead">高亮定位</div><div id="hlPreview" class="preview"></div></div>
+          <div id="elderWrap" class="hidden">
+            <div class="subhead" style="display:flex;justify-content:space-between;align-items:center"><span>长辈视角预览</span>
+              <span class="row" style="gap:4px"><button class="btn sm" data-fs="16">16px</button><button class="btn sm" data-fs="18">18px</button><button class="btn sm" data-fs="20">20px</button></span></div>
+            <div id="elderPreview" class="preview" style="font-size:18px;line-height:1.9;white-space:pre-wrap"></div>
+          </div>
         </div>
       </div>
+    </div>
+    <div class="card pad" style="margin-top:20px">
+      <div class="label"><label for="f-batch">批量体检 · 多条文案一次过</label><span>用独立一行 <code>---</code> 分隔，每条按「标题｜正文」或直接贴正文</span></div>
+      <textarea id="f-batch" style="min-height:130px" placeholder="第一条标题｜第一条正文&#10;---&#10;第二条标题｜第二条正文"></textarea>
+      <div class="row mt"><button class="btn dark" id="btnBatch">批量跑一遍</button><button class="btn sm" id="btnCopyBatch" disabled>复制汇总表</button><span id="batchInfo" style="font-size:12px;color:var(--ink-3)"></span></div>
+      <div id="batchOut" class="hidden" style="margin-top:12px;overflow:auto"></div>
     </div>
   </section>
 
@@ -300,7 +327,7 @@ async function copyText(txt, label='已复制到剪贴板'){
 }
 
 /* ============ 核心分析引擎 ============ */
-function analyze(title, body, platform){
+function analyze(title, body, platform, customWords=[]){
   const full = title + '\n' + body;
   const hits=[];
   RULES.forEach(r=>{
@@ -317,6 +344,17 @@ function analyze(title, body, platform){
       hits.push({cat:r.cat, level:r.level, word:m[0], advice:r.advice,
         where: inTitle ? '标题' : `正文第 ${before-1} 行`,
         start:m.index, end:m.index+m[0].length});
+    }
+  });
+
+  // 自定义敏感词
+  customWords.forEach(w=>{
+    const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    let m, guard=0;
+    while((m=re.exec(full))!==null && guard++<200){
+      const before=full.slice(0,m.index).split('\n').length;
+      hits.push({cat:'自定义敏感词', level:'high', word:m[0], advice:'命中你自定义的企业/品牌敏感词，请按内部规范处理。',
+        where:m.index<title.length?'标题':`正文第 ${before-1} 行`, start:m.index,end:m.index+m[0].length});
     }
   });
 
@@ -465,7 +503,7 @@ function runCheck(){
   let used=Number(localStorage.getItem(LS_QUOTA)||0);
   if(freeLeft<=0){ toast('今日免费次数已用完，付费通道尚未接入，体验模式继续可用'); }
   else { localStorage.setItem(LS_QUOTA,used+1); loadQuota(); }
-  const res=analyze(title,body,$('f-platform').value);
+  const res=analyze(title,body,$('f-platform').value,getCustomWords());
   renderReport(res);
   saveHistory(title,res.score,res.high);
   $('report').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -513,6 +551,74 @@ $('history').addEventListener('click',e=>{
   if(item){ toast(`已载入「${item.t}」历史评分 ${item.s} 分，请重新粘贴原文体检`); }
 });
 
+/* ============ 自定义词库 / 长辈预览 / 报告导出 / 批量 ============ */
+const LS_CUSTOM='draftcheck_custom_v1';
+function getCustomWords(){ try{ return JSON.parse(localStorage.getItem(LS_CUSTOM)||'[]'); }catch(e){ return []; } }
+function renderCustom(){
+  const arr=getCustomWords();
+  $('customList').innerHTML = arr.length ? arr.map((w,i)=>`<button type="button" data-del="${i}" title="点击删除">✕ ${esc(w)}</button>`).join('') : '<span style="font-size:11px;color:var(--ink-3)">还没有自定义词，添加后会自动并入体检规则</span>';
+}
+$('btnAddCustom').addEventListener('click',()=>{
+  const raw=$('f-custom').value.trim(); if(!raw) return;
+  const arr=getCustomWords();
+  raw.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean).forEach(w=>{ if(!arr.includes(w)) arr.push(w); });
+  localStorage.setItem(LS_CUSTOM,JSON.stringify(arr.slice(0,100)));
+  $('f-custom').value=''; renderCustom(); toast(`已添加，当前 ${arr.length} 个自定义词`);
+});
+$('customList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]'); if(!b) return;
+  const arr=getCustomWords(); arr.splice(Number(b.dataset.del),1);
+  localStorage.setItem(LS_CUSTOM,JSON.stringify(arr)); renderCustom(); toast('已删除');
+});
+$('btnElder').addEventListener('click',()=>{
+  if(!lastResult) return;
+  const w=$('elderWrap'); w.classList.toggle('hidden');
+  if(!w.classList.contains('hidden')){
+    $('elderPreview').textContent = $('f-title').value.trim() + '\n\n' + $('f-body').value.trim();
+    w.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+});
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{
+  $('elderPreview').style.fontSize=b.dataset.fs+'px';
+}));
+$('btnExportHtml').addEventListener('click',()=>{
+  if(!lastResult) return;
+  const r=lastResult;
+  const html=`<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><title>稿前检体检报告</title><style>body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#161a20;line-height:1.7}h1{font-size:22px}.score{font-size:38px;font-weight:800;color:#0f6b62}.item{border-left:3px solid #c92a2a;padding:8px 14px;margin:10px 0;background:#fff0f0}.item.mid{border-color:#b45309;background:#fff7e6}.item.low{border-color:#16794f;background:#e8f7ef}small{color:#666}</style>`+
+    `<h1>稿前检 · 体检报告</h1><small>生成时间：${new Date().toLocaleString('zh-CN')} · 本地生成，不上传内容</small>`+
+    `<p class="score">${r.score} / 100</p><p><b>${esc(r.verdict)}</b> — ${esc(r.verdictDesc)}</p>`+
+    `<p>高风险 ${r.high} 项 · 需修改 ${r.mid} 项 · 适老化可读性：${r.readGrade}（平均句长 ${r.avgLen} 字）</p>`+
+    `<h3>命中明细</h3>`+(r.hits.length ? r.hits.map(h=>`<div class="item ${h.level}"><b>${esc(h.cat)}</b> · ${esc(h.word)} <small>（${esc(h.where)}）</small><br>${esc(h.advice)}</div>`).join('') : '<p>未检出问题</p>')+
+    `<h3>平台适配</h3><ul>`+r.checks.map(c=>`<li>${esc(c.name)}：${esc(c.msg)}</li>`).join('')+`</ul>`+
+    `<h3>净化改写版</h3><pre style="white-space:pre-wrap;background:#f6f5f1;padding:14px;border-radius:8px">${esc(r.cleanText)}</pre></html>`;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='稿前检报告.html'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000); toast('HTML 报告已下载');
+});
+let batchRows=[];
+$('btnBatch').addEventListener('click',()=>{
+  const raw=$('f-batch').value.trim();
+  if(!raw){ toast('请粘贴批量文案'); return; }
+  const items=raw.split(/^\s*---\s*$/m).map(s=>s.trim()).filter(Boolean);
+  const words=getCustomWords();
+  batchRows=items.map((it,i)=>{
+    const parts=it.split('｜');
+    const title=parts.length>1?parts[0].trim():`第 ${i+1} 条`;
+    const body=parts.length>1?parts.slice(1).join('｜').trim():it;
+    const r=analyze(title,body,$('f-platform').value,words);
+    return {title,score:r.score,high:r.high,mid:r.mid,read:r.readGrade};
+  });
+  $('batchOut').classList.remove('hidden');
+  $('batchInfo').textContent=`共 ${batchRows.length} 条，平均 ${Math.round(batchRows.reduce((a,b)=>a+b.score,0)/batchRows.length)} 分`;
+  $('btnCopyBatch').disabled=false;
+  $('batchOut').innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="text-align:left;background:var(--surface-2)"><th style="padding:8px;border-bottom:1px solid var(--line)">#</th><th style="padding:8px;border-bottom:1px solid var(--line)">标题</th><th style="padding:8px;border-bottom:1px solid var(--line)">评分</th><th style="padding:8px;border-bottom:1px solid var(--line)">高风险</th><th style="padding:8px;border-bottom:1px solid var(--line)">需修改</th><th style="padding:8px;border-bottom:1px solid var(--line)">适老化</th></tr></thead><tbody>`+
+    batchRows.map((x,i)=>`<tr><td style="padding:8px;border-bottom:1px solid var(--line)">${i+1}</td><td style="padding:8px;border-bottom:1px solid var(--line)">${esc(x.title.slice(0,30))}</td><td style="padding:8px;border-bottom:1px solid var(--line);font-weight:700;color:${x.score>=85?'var(--green)':x.score>=60?'var(--amber)':'var(--red)'}">${x.score}</td><td style="padding:8px;border-bottom:1px solid var(--line)">${x.high}</td><td style="padding:8px;border-bottom:1px solid var(--line)">${x.mid}</td><td style="padding:8px;border-bottom:1px solid var(--line)">${x.read}</td></tr>`).join('')+`</tbody></table>`;
+});
+$('btnCopyBatch').addEventListener('click',()=>{
+  const t='编号\t标题\t评分\t高风险\t需修改\t适老化\n'+batchRows.map((x,i)=>`${i+1}\t${x.title}\t${x.score}\t${x.high}\t${x.mid}\t${x.read}`).join('\n');
+  copyText(t,'批量汇总表已复制');
+});
+
 /* 推广素材包渲染：自动填入当前线上地址 */
 const liveUrl = location.href.split('#')[0];
 $('promoCards').innerHTML = PROMOS.map((p,i)=>{
@@ -527,6 +633,7 @@ $('promoCards').addEventListener('click',e=>{
 });
 
 loadQuota();
+renderCustom();
 try{ renderHistory(JSON.parse(localStorage.getItem(LS_HIST)||'[]')); }catch(e){}
 </script>
 </body>
