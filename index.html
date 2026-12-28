@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>稿前检 · 发布前 60 秒，先过一遍审</title>
+<meta name="description" content="面向公众号、小红书、抖音、视频号创作者的中文文案合规与适老化体检工具。检测广告法极限词、功效与金融承诺、导流红线、标题党，一键给出净化改写版。">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --surface-2:#faf9f6; --ink:#161a20; --ink-2:#4b5360;
+  --ink-3:#808896; --line:#e5e3dc; --brand:#0f6b62; --brand-dark:#0b534c; --brand-soft:#e6f4f1;
+  --red:#c92a2a; --red-soft:#fff0f0; --amber:#b45309; --amber-soft:#fff7e6; --green:#16794f; --green-soft:#e8f7ef;
+  --radius:14px; --shadow:0 1px 2px rgba(20,24,30,.04),0 8px 28px rgba(20,24,30,.05);
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(246,245,241,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:18px;letter-spacing:-.02em}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800}
+.nav{display:flex;gap:26px;color:var(--ink-2);font-size:14px;font-weight:550}
+.nav a:hover{color:var(--brand)}
+.hd-cta{background:var(--ink);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:650;cursor:pointer;transition:.15s}
+.hd-cta:hover{background:var(--brand)}
+
+/* hero */
+.hero{padding:58px 0 34px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--brand-soft);color:var(--brand-dark);border:1px solid #cfe8e3;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:650;letter-spacing:.02em}
+h1{margin:18px 0 12px;font-size:clamp(32px,5vw,52px);line-height:1.16;letter-spacing:-.035em;font-weight:800}
+h1 em{font-style:normal;color:var(--brand)}
+.sub{max-width:660px;margin:0 auto;color:var(--ink-2);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--ink-2)}
+.chip b{color:var(--brand);font-weight:700}
+
+/* workbench */
+.section{padding:34px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;gap:16px;flex-wrap:wrap}
+.sec-head h2{margin:0;font-size:23px;letter-spacing:-.02em;font-weight:750}
+.sec-head p{margin:4px 0 0;color:var(--ink-3);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.pad{padding:22px}
+.label{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:650;color:var(--ink-2);margin-bottom:8px}
+.label span{font-weight:450;color:var(--ink-3);font-size:12px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:11px 13px;color:var(--ink);font-size:14px;outline:none;transition:.15s}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(15,107,98,.09)}
+textarea{resize:vertical;min-height:250px;line-height:1.75}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.mt{margin-top:14px}
+select{width:auto;min-width:140px;padding:9px 12px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 16px;font-size:13px;font-weight:650;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.dark:hover{background:var(--brand);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:8px}
+.samples{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.samples button{font-size:11px;color:var(--ink-3);background:var(--surface-2);border:1px dashed var(--line);border-radius:7px;padding:4px 9px;cursor:pointer}
+.samples button:hover{color:var(--brand);border-color:var(--brand)}
+.counter{font-size:11px;color:var(--ink-3);margin-top:7px;display:flex;justify-content:space-between}
+
+/* report */
+.report-mini{display:flex;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ring{width:76px;height:76px;flex:none;position:relative;display:grid;place-items:center}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;font-size:22px;font-weight:800;letter-spacing:-.03em}
+.ring .num small{font-size:11px;font-weight:500;color:var(--ink-3);display:block;line-height:1}
+.verdict h3{margin:0 0 4px;font-size:16px;font-weight:750}
+.verdict p{margin:0;color:var(--ink-2);font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;text-align:center}
+.stat b{display:block;font-size:18px;line-height:1.2;font-weight:750}
+.stat small{font-size:11px;color:var(--ink-3)}
+.empty{text-align:center;padding:52px 16px;color:var(--ink-3);font-size:13px}
+.empty .big{font-size:34px;margin-bottom:8px;opacity:.5}
+.issues{max-height:340px;overflow:auto;margin-top:8px;padding-right:4px}
+.issue{border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--surface-2)}
+.issue.high{border-left-color:var(--red);background:var(--red-soft)}
+.issue.mid{border-left-color:var(--amber);background:var(--amber-soft)}
+.issue.low{border-left-color:var(--green);background:var(--green-soft)}
+.issue-top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px}
+.issue-top b{font-size:12.5px}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.tag.high{background:var(--red);color:#fff}.tag.mid{background:var(--amber);color:#fff}.tag.low{background:var(--green);color:#fff}
+.issue .quote{font-size:12px;color:var(--ink);margin:6px 0 4px;word-break:break-all}
+.issue .quote mark{background:rgba(201,42,42,.14);color:var(--red);padding:0 3px;border-radius:3px;font-weight:700}
+.issue .advice{font-size:11.5px;color:var(--ink-2)}
+.subhead{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.04em;margin:16px 0 8px}
+.platforms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plat{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--surface-2)}
+.plat .pt{display:flex;justify-content:space-between;font-size:12px;font-weight:650;margin-bottom:3px}
+.plat .pt span{font-weight:700}
+.plat .pd{font-size:11px;color:var(--ink-3);line-height:1.45}
+.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.preview{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word;max-height:210px;overflow:auto;margin-top:8px}
+.preview mark{background:#ffe3e3;color:var(--red);border-radius:3px;padding:0 2px;font-weight:650}
+.hidden{display:none!important}
+
+/* generic grids */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mini-card{padding:20px}
+.mini-card .ic{font-size:20px;margin-bottom:8px}
+.mini-card h3{margin:0 0 6px;font-size:15px;font-weight:750}
+.mini-card p{margin:0;font-size:12.5px;color:var(--ink-2)}
+.price{padding:24px;display:flex;flex-direction:column}
+.price .tier{font-size:13px;font-weight:700;color:var(--brand)}
+.price .amt{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 0 2px}
+.price .amt small{font-size:13px;color:var(--ink-3);font-weight:500}
+.price ul{list-style:none;padding:0;margin:14px 0 20px;font-size:12.5px;color:var(--ink-2);flex:1}
+.price li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.price li::before{content:"✓ ";color:var(--brand);font-weight:700}
+.price.featured{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand),var(--shadow)}
+.note{font-size:11.5px;color:var(--ink-3);margin-top:14px;text-align:center}
+.promo{padding:16px}
+.promo h3{margin:0 0 4px;font-size:14px;font-weight:750}
+.promo .desc{font-size:11.5px;color:var(--ink-3);margin:0 0 10px}
+.promo pre{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;font-family:inherit;max-height:230px;overflow:auto;margin:0 0 10px;color:var(--ink-2)}
+.history{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.history button{font-size:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer;color:var(--ink-2)}
+.history button:hover{border-color:var(--brand);color:var(--brand)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;color:var(--ink-3);font-size:12px;text-align:center}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:100}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.grid,.cards3,.cards4{grid-template-columns:1fr}.nav{display:none}.hero{padding:38px 0 20px}.platforms{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <a href="#top" class="logo"><span class="mark">检</span>稿前检</a>
+  <nav class="nav"><a href="#workbench">免费体检</a><a href="#rules">检查什么</a><a href="#pricing">定价</a><a href="#launch">推广素材</a></nav>
+  <button class="hd-cta" onclick="document.getElementById('workbench').scrollIntoView()">立即体检 →</button>
+</div></header>
+
+<main id="top" class="wrap">
+  <section class="hero">
+    <span class="eyebrow">● 广告法 · 平台红线 · 适老化 · 一键净化</span>
+    <h1>发之前，<em>先过一遍审</em></h1>
+    <p class="sub">粘贴标题和正文，60 秒扫出极限词、功效与金融承诺、导流红线、标题党和长句难读问题，并直接给你一版可复制的净化稿。写给公众号、小红书、抖音、视频号的每一位运营者。</p>
+    <div class="chips">
+      <span class="chip">⚡ <b>纯本地运行</b> · 不上传你的稿件</span>
+      <span class="chip">📋 <b>120+</b> 条中文合规与可读性规则</span>
+      <span class="chip">👴 <b>适老化评分</b> · 长辈友好排版建议</span>
+      <span class="chip">💰 免费版每天 3 次，无需注册</span>
+    </div>
+  </section>
+
+  <section id="workbench" class="section">
+    <div class="sec-head"><div><h2>工作台 · 现在就能用</h2><p>不用登录，不联网调用模型，贴进来点一下就出结果</p></div>
+      <div class="row"><span id="quota" style="font-size:12px;color:var(--ink-3)">今日剩余 3 次</span></div>
+    </div>
+    <div class="grid">
+      <div class="card pad">
+        <div class="label"><label for="f-title">标题</label><span id="titleLen">0 / 64 字</span></div>
+        <input type="text" id="f-title" placeholder="例如：这款产品真的太好用了，全网最低价！">
+        <div class="label" style="margin-top:16px"><label for="f-body">正文</label><span id="bodyLen">0 字</span></div>
+        <textarea id="f-body" placeholder="把要发布的文案粘贴到这里……"></textarea>
+        <div class="counter"><span>只在你的浏览器本地计算，刷新不会上传</span><span id="paraInfo">0 段</span></div>
+        <div class="row mt">
+          <label for="f-platform" style="font-size:12px;font-weight:650;color:var(--ink-2)">发布平台</label>
+          <select id="f-platform"><option value="wechat">微信公众号</option><option value="xhs">小红书</option><option value="douyin">抖音 / 视频号</option><option value="general">通用图文</option></select>
+          <button class="btn primary" id="btnCheck">🔍 开始体检</button>
+          <button class="btn" id="btnClean" disabled>✨ 生成净化版</button>
+        </div>
+        <div class="samples"><span style="font-size:11px;color:var(--ink-3);align-self:center">试试样例：</span>
+          <button type="button" data-sample="risk">高风险电商软文</button>
+          <button type="button" data-sample="finance">理财承诺文案</button>
+          <button type="button" data-sample="elder">适老化科普稿</button>
+        </div>
+        <div id="historyBox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+          <div style="font-size:11px;font-weight:650;color:var(--ink-3)">最近体检</div><div id="history" class="history"></div>
+        </div>
+      </div>
+
+      <div class="card pad" id="report">
+        <div class="empty" id="emptyState"><div class="big">🛡️</div>贴入文案，点「开始体检」<br>这里会给出评分、命中明细和平台适配建议</div>
+        <div id="result" class="hidden">
+          <div class="report-mini">
+            <div class="ring"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="#e9e7e0" stroke-width="6"/><circle id="ringArc" cx="38" cy="38" r="32" fill="none" stroke="var(--brand)" stroke-width="6" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/></svg><div class="num" id="scoreNum">100<small>分</small></div></div>
+            <div class="verdict"><h3 id="verdictTitle">可发布</h3><p id="verdictDesc"></p></div>
+          </div>
+          <div class="stats">
+            <div class="stat"><b id="stHigh" class="bad">0</b><small>高风险</small></div>
+            <div class="stat"><b id="stMid" class="warn">0</b><small>需修改</small></div>
+            <div class="stat"><b id="stRead" style="color:var(--brand)">优</b><small>适老化可读性</small></div>
+          </div>
+          <div class="subhead">命中明细 <span id="issueCount" style="font-weight:400;color:var(--ink-3)"></span></div>
+          <div id="issues" class="issues"></div>
+          <div class="subhead">平台适配</div>
+          <div id="platforms" class="platforms"></div>
+          <div id="cleanWrap" class="hidden">
+            <div class="subhead" style="display:flex;justify-content:space-between;align-items:center"><span>净化改写版</span><button class="btn sm primary" id="btnCopyClean">复制净化稿</button></div>
+            <div id="cleanPreview" class="preview"></div>
+          </div>
+          <div class="row mt"><button class="btn sm" id="btnCopyReport">复制体检报告</button><button class="btn sm" id="btnHighlight">查看高亮原文</button></div>
+          <div id="hlWrap" class="hidden"><div class="subhead">高亮定位</div><div id="hlPreview" class="preview"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules" class="section">
+    <div class="sec-head"><div><h2>它到底在查什么</h2><p>规则库可解释、可追溯，每一条命中都告诉你为什么和建议怎么改</p></div></div>
+    <div class="cards4">
+      <div class="card mini-card"><div class="ic">⚖️</div><h3>广告法极限词</h3><p>最/第一/唯一/顶级/100%/国家级等绝对化用语，按高风险标注并给出合规替代表达。</p></div>
+      <div class="card mini-card"><div class="ic">💊</div><h3>功效与金融承诺</h3><p>治愈、根治、特效、稳赚、保本、零风险、必涨等高危承诺，避免违规与客诉。</p></div>
+      <div class="card mini-card"><div class="ic">🚫</div><h3>导流与标题党</h3><p>加微信、扫码、私聊领取、震惊体、不转不是……覆盖主流平台常见红线。</p></div>
+      <div class="card mini-card"><div class="ic">👴</div><h3>适老化可读性</h3><p>长句、超长段落、术语密度、标题长度与段落节奏，输出长辈友好版式建议。</p></div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section">
+    <div class="sec-head"><div><h2>定价</h2><p>先用免费版验证价值，再决定要不要为效率付钱</p></div></div>
+    <div class="cards3">
+      <div class="card price"><div class="tier">免费版</div><div class="amt">¥0 <small>/ 永久</small></div><ul><li>每天 3 次体检</li><li>全部合规规则检测</li><li>适老化评分</li><li>平台适配建议</li></ul><button class="btn" onclick="document.getElementById('workbench').scrollIntoView()">直接开始</button></div>
+      <div class="card price featured"><div class="tier">专业版 · 早鸟</div><div class="amt">¥49 <small>/ 月 · 年付 ¥399</small></div><ul><li>不限次数体检</li><li>一键净化改写 + 报告导出</li><li>自定义企业敏感词库</li><li>历史稿件对比与留档</li></ul><button class="btn primary" id="btnPro">锁定早鸟价</button></div>
+      <div class="card price"><div class="tier">团队版</div><div class="amt">¥299 <small>/ 月 · 10 席位</small></div><ul><li>专业版全部功能</li><li>共享品牌词库与审核标准</li><li>批量体检（CSV / 粘贴）</li><li>审计日志与优先支持</li></ul><button class="btn" id="btnTeam">联系开通</button></div>
+    </div>
+    <p class="note">透明说明：当前为公开发布的最小可用版本，支付通道与账号系统尚未接入；点击「锁定早鸟价」仅记录意向，不会产生任何扣款。</p>
+  </section>
+
+  <section id="launch" class="section">
+    <div class="sec-head"><div><h2>推广素材包</h2><p>已写好 4 个渠道的发布文案，点一下复制即可转发</p></div></div>
+    <div class="cards4" id="promoCards"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  稿前检 DraftCheck · 本地规则引擎，不采集、不上传任何稿件内容 · 检测结果供发布前自查参考，不构成法律意见
+</footer>
+<div id="toast"></div>
+
+<script>
+/* ============ 规则库 ============ */
+const RULES = [
+  {cat:'广告法极限词', level:'high', re:/(全网最低价|全网最低|全网最|最便宜|最低价|最先进|最好用|最好|最佳|最强|最优|最高级|第一品牌|行业第一|全国第一|世界第一|唯一|顶级|极致|绝对|百分百|100%|百分之百|国家级|世界级|史无前例|绝无仅有|永久|万能|无与伦比|首屈一指)/g, advice:'绝对化用语易触碰广告法红线，建议改为「较受好评」「性价比突出」等可验证表述。', fix:{'全网最低价':'价格有优势','全网最低':'价格有优势','全网最':'较','最便宜':'价格亲民','最低价':'优惠价','最先进':'较先进','最好用':'好用','最好':'较好','最佳':'较优','最强':'较强','最优':'较优','最高级':'高规格','第一品牌':'知名品牌','行业第一':'行业前列','全国第一':'全国前列','世界第一':'国际前列','唯一':'少有','顶级':'高品质','极致':'细致','绝对':'相对','百分百':'较高比例','100%':'较高比例','百分之百':'较高比例','国家级':'国家标准相关','世界级':'国际化','史无前例':'少见','绝无仅有':'不多见','永久':'长期','万能':'多用途','无与伦比':'颇有特色','首屈一指':'位居前列'}},
+  {cat:'功效与医疗承诺', level:'high', re:/(治愈|根治|包治|特效|药到病除|立竿见影|抗癌|防癌|降血压|降血糖|消炎杀菌|保证疗效|无任何副作用|无副作用|排毒养颜|改善体质|治疗|医用级)/g, advice:'涉及健康/功效的确定性表述风险极高，普通商品请勿暗示治疗或保证效果。', fix:{'无任何副作用':'使用前请咨询专业人士','保证疗效':'效果因人而异','治愈':'辅助改善','根治':'帮助改善','包治':'有助于','特效':'针对性','药到病除':'体验改善','立竿见影':'逐步见效','抗癌':'—','防癌':'—','降血压':'—','降血糖':'—','消炎杀菌':'清洁护理','无副作用':'温和配方','排毒养颜':'清爽呵护','改善体质':'日常养护','治疗':'护理','医用级':'高规格'}},
+  {cat:'金融收益承诺', level:'high', re:/(稳赚不赔|保本保收益|零风险躺赚|稳赚|保本|保收益|必涨|零风险|无风险|躺赚|一夜暴富|内幕消息|稳赚不亏|保证收益|翻倍收益|包赚)/g, advice:'不得承诺保本或确定收益，建议补充风险提示并改为客观描述。', fix:{'稳赚不赔':'收益存在波动','保本保收益':'不保证本金与收益','零风险躺赚':'需谨慎评估并持续投入','稳赚':'收益存在波动','保本':'不保证本金','保收益':'收益不确定','必涨':'可能上涨','零风险':'存在风险','无风险':'请评估风险','躺赚':'需持续投入','一夜暴富':'长期积累','内幕消息':'公开信息','稳赚不亏':'盈亏自负','保证收益':'收益随市场变化','翻倍收益':'收益不确定','包赚':'不承诺收益'}},
+  {cat:'具体收益数字', level:'mid', re:/(年化\s*\d+(\.\d+)?%|月入\s*\d+万?|收益率\s*\d+%|回报率\s*\d+%|稳拿\s*\d+%)/g, advice:'出现具体收益数字时，必须配套风险提示与适用条件，避免被认定为收益承诺。', fix:{}},
+  {cat:'导流与站外引流', level:'high', re:/(加微信|加vx|加V|加v|微信号|扫码领|扫码加|私聊领|私信领|点我头像|进群领|QQ群|主页链接|站外交易|添加客服)/gi, advice:'多数内容平台禁止引导站外交易或私域导流，建议删除联系方式，改用平台内合规组件。', fix:{'加微信':'通过平台内咨询','加vx':'通过平台内咨询','加V':'通过平台内咨询','加v':'通过平台内咨询','微信号':'平台内联系','扫码领':'在平台内领取','扫码加':'在平台内咨询','私聊领':'评论区留言','私信领':'评论区留言','点我头像':'查看主页介绍','进群领':'关注后续更新','QQ群':'平台内交流','主页链接':'见主页','站外交易':'平台内下单','添加客服':'平台内咨询'}},
+  {cat:'诱导分享 / 标题党', level:'mid', re:/(不转不是中国人|不转不是|转发抽奖|求扩散|不点赞|震惊|速看|马上删|再不看就晚了|看完我哭了|细思极恐|全网炸了|紧急通知)/g, advice:'诱导互动与惊悚标题容易触发限流，建议改为信息型、可验证的标题。', fix:{'不转不是中国人':'欢迎转发给需要的朋友','不转不是':'欢迎分享','转发抽奖':'欢迎交流','求扩散':'供参考','不点赞':'欢迎讨论','震惊':'值得关注','速看':'建议了解','马上删':'限时信息','再不看就晚了':'尽早了解','看完我哭了':'读后有共鸣','细思极恐':'值得留意','全网炸了':'引发讨论','紧急通知':'重要提醒'}},
+  {cat:'绝对化承诺', level:'mid', re:/(保证|绝对不会|绝不|必然|一定可以|一定有效|完全无|零门槛|0元领|免费领|限时免费|人人可领)/g, advice:'承诺类措辞建议加限定条件或改为体验型描述，减少售后争议。', fix:{'保证':'尽力','绝对不会':'通常不会','绝不':'尽量不','必然':'大概率','一定可以':'可以尝试','一定有效':'因人而异','完全无':'几乎无','零门槛':'低门槛','0元领':'限时体验','免费领':'免费试用','限时免费':'限时体验','人人可领':'符合条件的读者可领'}},
+  {cat:'价格与促销表述', level:'low', re:/(原价\s*\d+|立减\s*\d+|仅限今天|最后\d+件|秒杀价|骨折价|亏本价)/g, advice:'促销信息需与真实成交记录一致，划线价与库存表述建议留存依据。', fix:{}},
+  {cat:'标点与排版噪音', level:'low', re:/([!！]{2,}|[?？]{2,}|\.{4,}|~{3,})/g, advice:'连续感叹号或省略号会拉低专业感，也容易显得像营销号，建议收敛。', fix:{}}
+];
+
+const SAMPLES = {
+  risk: {
+    title:'全网最低价！这款神器最好用，100%有效，不转不是中国人！',
+    platform:'wechat',
+    body:'家人们，今天给大家推荐一款顶级好物，绝对是行业第一，比市面上所有产品都最便宜！\n\n用了之后立竿见影，效果百分百，无任何副作用，还能根治多年老毛病。厂家直供，现在扫码领优惠券，加微信进群领专属福利，转发抽奖再送一份！\n\n仅限今天，最后10件，错过再不看就晚了！赶紧速看，抢到就是赚到！'
+  },
+  finance: {
+    title:'年化18%稳赚不赔，零风险躺赚的AI投资机会',
+    platform:'xhs',
+    body:'分享一个我亲测的稳赚方法：跟着内部策略做，保本保收益，年化18%起，必涨，零风险！\n\n不用盯盘，躺赚就行，还有内幕消息第一时间推送。加微信私聊领取名额，名额有限，绝对不会亏，早加入早翻倍！'
+  },
+  elder: {
+    title:'给爸妈看的手机防骗小提醒',
+    platform:'wechat',
+    body:'叔叔阿姨们，今天说一件很实用的小事。\n\n如果有人打电话，说您的银行卡出了问题，让您马上转账，请先挂断电话。\n\n转账之前，一定要先和家里孩子商量一下。真正的银行工作人员，不会让您把钱转到所谓的安全账户。\n\n遇到拿不准的事，多问一句，就不会上当。'
+  }
+};
+
+const PROMOS = [
+  {name:'📕 小红书', desc:'适合发在个人号 / 运营干货号', text:'发公众号、小红书之前，我都会先过一遍「稿前检」😭\n\n以前最怕两件事：一是「最/第一/100%」这种词一不小心踩广告法，二是给家里长辈看的稿子句子太长、字太密，根本读不动。\n\n这个工具把标题正文贴进去，60 秒直接标红高危词，还能一键生成净化版 + 适老化评分，纯本地跑，稿件不上传，免费就能用。\n\n做内容的姐妹建议收藏，发布前 60 秒真的能救一次复查👇\n#自媒体运营 #公众号运营 #小红书运营 #文案避坑 #广告法 #适老化'},
+  {name:'📣 公众号', desc:'适合放在「花溪er」或 AI 简报站文末', text:'【工具推荐｜发布前 60 秒，先过一遍审】\n\n写给公众号、小红书、视频号运营者，也写给给家里长辈做科普的朋友。\n\n「稿前检」做了一件很小但很实在的事：把你准备发的标题和正文贴进去，自动扫出广告法极限词、功效与金融承诺、导流红线、标题党，以及长句难读的问题，并直接给出一版可复制的净化稿。\n\n全部在浏览器本地计算，不上传你的内容，无需注册，免费版每天 3 次。\n\n地址：（粘贴上线链接）\n\n发之前多花一分钟，少一次删稿和复查。'},
+  {name:'⚡ 即刻 / 独立开发圈', desc:'适合发在造物、独立开发、产品群', text:'做了一个极小但挺实用的工具：「稿前检」DraftCheck。\n\n定位很窄：中文内容发布前的合规 + 适老化体检。不做通用 AI 写作，纯本地规则引擎，零 API 成本、零隐私外传。\n\n输入标题+正文+目标平台 → 输出 0-100 风险分、逐条命中理由与替换建议、平台适配检查、一键净化改写版。还顺手加了长辈友好度评分（长句/段落/术语密度）。\n\n从「输入结构化、输出可校验」这个标准出发做的第一个可收费版本，免费版每天 3 次，早鸟 ¥49/月。欢迎拍砖，尤其想听做电商和 MCN 的朋友说说还缺哪些词库。\n\n链接：（粘贴上线链接）'},
+  {name:'🌍 Product Hunt / X', desc:'英文版冷启动文案', text:'DraftCheck — a 60-second pre-publish compliance check for Chinese content.\n\nPaste a headline + body, pick a platform (WeChat / Xiaohongshu / Douyin), and get:\n• 0-100 risk score with every flagged phrase explained\n• Ad-law superlatives, health/finance promises, off-platform引流 & clickbait detection\n• Eldery-friendly readability grade (sentence & paragraph length)\n• One-click cleaned rewrite\n\n100% client-side. No signup, no data leaves your browser. Free tier: 3 checks/day.\n\nBuilt for creators, e-commerce sellers and MCN operators who publish in Chinese every day.\n\n（paste live URL）'}
+];
+
+/* ============ 状态与工具 ============ */
+const $ = id => document.getElementById(id);
+const LS_HIST='draftcheck_hist_v1', LS_DATE='draftcheck_date_v1', LS_QUOTA='draftcheck_quota_v1';
+let lastResult=null, freeLeft=3, viewMode='';
+
+function today(){ return new Date().toISOString().slice(0,10); }
+function loadQuota(){
+  const d=localStorage.getItem(LS_DATE);
+  if(d===today()){ freeLeft=Math.max(0,3-Number(localStorage.getItem(LS_QUOTA)||0)); }
+  else { freeLeft=3; localStorage.setItem(LS_DATE,today()); localStorage.setItem(LS_QUOTA,0); }
+  $('quota').textContent = freeLeft>0 ? `今日免费剩余 ${freeLeft} 次` : '今日免费次数已用完 · 专业版不限次';
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2200); }
+async function copyText(txt, label='已复制到剪贴板'){
+  try{ await navigator.clipboard.writeText(txt); toast(label); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(label); }
+}
+
+/* ============ 核心分析引擎 ============ */
+function analyze(title, body, platform){
+  const full = title + '\n' + body;
+  const hits=[];
+  RULES.forEach(r=>{
+    const re = new RegExp(r.re.source, r.re.flags.replace('g','' ) + 'g');
+    let m; let guard=0;
+    while((m=re.exec(full))!==null && guard++<300){
+      if(m[0].length===0){ re.lastIndex++; continue; }
+      const inTitle = m.index < title.length;
+      const seg = inTitle ? title : body.slice(Math.max(0,m.index-title.length-1));
+      const localIdx = inTitle ? m.index : m.index-title.length-1;
+      const para = seg.split('\n').filter(Boolean).length;
+      // 段落序号
+      const before = full.slice(0,m.index).split('\n').length;
+      hits.push({cat:r.cat, level:r.level, word:m[0], advice:r.advice,
+        where: inTitle ? '标题' : `正文第 ${before-1} 行`,
+        start:m.index, end:m.index+m[0].length});
+    }
+  });
+
+  // 重叠命中去重：同一段文字只按最高风险、最长匹配计一次
+  hits.sort((a,b)=>a.start-b.start || (b.end-b.start)-(a.end-a.start));
+  const levelRank={high:3,mid:2,low:1};
+  const unique=[];
+  hits.forEach(h=>{
+    const prev=unique[unique.length-1];
+    if(prev && h.start<prev.end){
+      if(levelRank[h.level]>levelRank[prev.level]) prev.level=h.level;
+      return;
+    }
+    unique.push(h);
+  });
+  hits.splice(0,hits.length,...unique);
+
+  // 适老化 / 可读性指标
+  const sentences = body.split(/[。！？!?；;\n]+/).map(s=>s.trim()).filter(Boolean);
+  const avgLen = sentences.length ? sentences.reduce((a,s)=>a+s.length,0)/sentences.length : 0;
+  const longSent = sentences.filter(s=>s.length>40).length;
+  const paras = body.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const longPara = paras.filter(p=>p.length>120).length;
+  const latinWords = (full.match(/[A-Za-z]{4,}/g)||[]).length;
+  const dense = avgLen>45 || longSent>=3 || longPara>=2 || (body.length>0 && latinWords>body.length/40);
+
+  let readGrade = '优', readScore = 100;
+  if(avgLen>32) readScore-=15; if(avgLen>45) readScore-=15;
+  readScore -= longSent*6; readScore -= longPara*8; if(dense) readScore-=10;
+  readScore=Math.max(0,readScore);
+  if(readScore<60) readGrade='较差'; else if(readScore<80) readGrade='一般'; else if(readScore<92) readGrade='良好';
+
+  if(longSent>0) hits.push({cat:'适老化可读性', level:'low', word:`有 ${longSent} 句超过 40 字`, advice:'长辈阅读建议每句控制在 25 字以内，按语义拆成短句。', start:-1,end:-1,where:'正文'});
+  if(longPara>0) hits.push({cat:'适老化可读性', level:'low', word:`有 ${longPara} 段超过 120 字`, advice:'公众号适老化版式建议每段 2-4 行，段间留空行，正文不小于 16px。', start:-1,end:-1,where:'正文'});
+  if(latinWords>2 && body.length>0) hits.push({cat:'适老化可读性', level:'low', word:`出现 ${latinWords} 个英文长词/缩写`, advice:'面向长辈的内容建议把英文缩写补上中文解释，或改用中文表达。', start:-1,end:-1,where:'全文'});
+
+  const high=hits.filter(h=>h.level==='high').length;
+  const mid=hits.filter(h=>h.level==='mid').length;
+  let score = 100 - high*12 - mid*6 - hits.filter(h=>h.level==='low').length*3 - (readScore<70?8:0);
+  score=Math.max(0,Math.min(100,score));
+
+  // 平台适配
+  const checks=[];
+  const push=(name,ok,msg)=>checks.push({name,ok,msg});
+  if(platform==='wechat'){
+    push('标题长度', title.length<=28?'ok':(title.length<=64?'warn':'bad'), title.length<=28?'适合信息流展示':(title.length<=64?`${title.length} 字偏长，建议压到 28 字内`:'超过微信标题上限，需精简'));
+    push('适老化版式', readScore>=80?'ok':'warn', readScore>=80?'句段长度适合长辈阅读':'建议拆短句、每段 2-4 行、字号 ≥16px');
+    push('高风险词', high===0?'ok':'bad', high===0?'未检出高危承诺':`检出 ${high} 处高风险，发布前务必处理`);
+    push('导流红线', hits.some(h=>h.cat==='导流与站外引流')?'bad':'ok', hits.some(h=>h.cat==='导流与站外引流')?'存在站外导流风险':'未检出明显导流词');
+  } else if(platform==='xhs'){
+    push('标题长度', title.length<=20?'ok':'warn', title.length<=20?'符合小红书标题习惯':`${title.length} 字，建议 ≤20 字且带具体利益点`);
+    push('正文长度', body.length<=1000?'ok':'warn', body.length<=1000?`${body.length} 字，节奏合适`:'正文偏长，建议分点或改图文');
+    push('营销红线', high===0?'ok':'bad', high===0?'未检出高危词':`检出 ${high} 处高风险，易被限流`);
+    push('结构节奏', paras.length>=3?'ok':'warn', paras.length>=3?`${paras.length} 段，适合移动端扫读`:'建议增加分段与空行');
+  } else if(platform==='douyin'){
+    push('开头钩子', title.length<=30?'ok':'warn', title.length<=30?'标题适合口播/封面':'封面标题建议 ≤30 字');
+    push('口播节奏', avgLen<=30?'ok':'warn', avgLen<=30?`平均句长 ${Math.round(avgLen)} 字，适合口播`:`平均句长 ${Math.round(avgLen)} 字，念起来偏累`);
+    push('违规承诺', high===0?'ok':'bad', high===0?'未检出高危承诺':`检出 ${high} 处，视频口播同样受约束`);
+    push('诱导互动', hits.some(h=>h.cat.includes('诱导'))?'warn':'ok', hits.some(h=>h.cat.includes('诱导'))?'存在诱导互动表述':'无明显诱导话术');
+  } else {
+    push('标题长度', title.length<=40?'ok':'warn', title.length<=40?'长度合适':'建议精简标题');
+    push('合规风险', high===0?'ok':'bad', high===0?'未检出高风险词':`检出 ${high} 处高风险词`);
+    push('适老化', readScore>=80?'ok':'warn', readScore>=80?'可读性良好':'建议拆短句');
+    push('段落节奏', paras.length>=2?'ok':'warn', paras.length>=2?'分段清晰':'建议分段');
+  }
+
+  // 净化改写（确定性替换 + 长句拆分）
+  const replaceMap={};
+  RULES.forEach(r=>Object.assign(replaceMap,r.fix));
+  const keys=Object.keys(replaceMap).sort((a,b)=>b.length-a.length);
+  let cleanTitle=title, cleanBody=body, changes=0;
+  keys.forEach(k=>{
+    const target=replaceMap[k];
+    const re=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    const cnt=(cleanTitle.match(re)||[]).length+(cleanBody.match(re)||[]).length;
+    if(cnt){ changes+=cnt; cleanTitle=cleanTitle.replace(re,target); cleanBody=cleanBody.replace(re,target); }
+  });
+  cleanTitle=cleanTitle.replace(/([!！?？]){2,}/g,'$1').replace(/[。！!]+$/,'');
+  cleanBody=cleanBody.replace(/([!！?？]){2,}/g,'$1');
+  // 长句按逗号拆分
+  cleanBody=cleanBody.split('\n').map(line=>{
+    if(line.length<=45) return line;
+    return line.replace(/([，,、])(?=.{20,})/g,'$1\n');
+  }).join('\n');
+  const cleanText = cleanTitle + (cleanBody?'\n\n'+cleanBody:'');
+
+  // 高亮原文
+  const spans=hits.filter(h=>h.start>=0).map(h=>({s:h.start,e:h.end,level:h.level})).sort((a,b)=>a.s-b.s);
+  const merged=[];
+  spans.forEach(sp=>{
+    const last=merged[merged.length-1];
+    if(last && sp.s<=last.e){ last.e=Math.max(last.e,sp.e); if(sp.level==='high') last.level='high'; }
+    else merged.push({...sp});
+  });
+  let highlighted='', cursor=0;
+  merged.forEach(sp=>{
+    highlighted += esc(full.slice(cursor,sp.s)) + `<mark class="${sp.level}">` + esc(full.slice(sp.s,sp.e)) + '</mark>';
+    cursor=sp.e;
+  });
+  highlighted += esc(full.slice(cursor));
+
+  const verdict = score>=85 ? '可放心发布' : score>=65 ? '建议小幅修改后发布' : score>=40 ? '存在明显风险，建议先净化' : '高风险，不建议直接发布';
+  const verdictDesc = score>=85 ? '未发现明显合规红线，句段节奏也较友好。' : `共 ${hits.length} 项待处理（高风险 ${high} 项），建议逐条确认或使用净化版。`;
+
+  return {score,high,mid,hits,checks,verdict,verdictDesc,readGrade,readScore,cleanText,changes,highlighted,avgLen:Math.round(avgLen),paraCount:paras.length};
+}
+
+/* ============ 渲染 ============ */
+function renderReport(res){
+  lastResult=res;
+  $('emptyState').classList.add('hidden'); $('result').classList.remove('hidden');
+  $('btnClean').disabled=false; $('cleanWrap').classList.add('hidden'); $('hlWrap').classList.add('hidden');
+  $('scoreNum').innerHTML = res.score + '<small>分</small>';
+  const arc=$('ringArc'); arc.style.strokeDashoffset = 201*(1-res.score/100);
+  arc.style.stroke = res.score>=85?'var(--green)':res.score>=60?'var(--amber)':'var(--red)';
+  $('verdictTitle').textContent=res.verdict; $('verdictDesc').textContent=res.verdictDesc;
+  $('stHigh').textContent=res.high; $('stMid').textContent=res.mid;
+  $('stRead').textContent=res.readGrade;
+  $('stRead').style.color = res.readScore>=80?'var(--green)':res.readScore>=60?'var(--amber)':'var(--red)';
+  $('issueCount').textContent = `· 共 ${res.hits.length} 项`;
+  $('issues').innerHTML = res.hits.length ? res.hits.map(h=>{
+    const label = h.level==='high'?'高风险':h.level==='mid'?'需修改':'建议';
+    const q = h.start>=0 ? `<div class="quote">「<mark>${esc(h.word)}</mark>」 · ${esc(h.where)}</div>` : `<div class="quote">${esc(h.word)} · ${esc(h.where)}</div>`;
+    return `<div class="issue ${h.level}"><div class="issue-top"><b>${esc(h.cat)}</b><span class="tag ${h.level}">${label}</span></div>${q}<div class="advice">→ ${esc(h.advice)}</div></div>`;
+  }).join('') : '<div style="padding:18px;text-align:center;color:var(--green);font-size:13px">✅ 未检出规则库内的问题，干得漂亮</div>';
+  $('platforms').innerHTML = res.checks.map(c=>{
+    const t = c.ok==='ok'?'✓ 通过':c.ok==='warn'?'! 注意':'✕ 风险';
+    return `<div class="plat"><div class="pt"><span>${esc(c.name)}</span><span class="${c.ok}">${t}</span></div><div class="pd">${esc(c.msg)}</div></div>`;
+  }).join('');
+  $('hlPreview').innerHTML = res.highlighted;
+}
+function saveHistory(title,score,high){
+  let arr=[]; try{ arr=JSON.parse(localStorage.getItem(LS_HIST)||'[]'); }catch(e){}
+  arr.unshift({t:title.slice(0,18)||'无标题',s:score,h:high}); arr=arr.slice(0,8);
+  localStorage.setItem(LS_HIST,JSON.stringify(arr));
+  renderHistory(arr);
+}
+function renderHistory(arr){
+  if(!arr||!arr.length){ $('historyBox').classList.add('hidden'); return; }
+  $('historyBox').classList.remove('hidden');
+  $('history').innerHTML = arr.map((x,i)=>`<button type="button" data-h="${i}" title="${esc(x.t)}">${esc(x.t)} · ${x.s}分</button>`).join('');
+}
+function runCheck(){
+  const title=$('f-title').value.trim(), body=$('f-body').value.trim();
+  if(!title && !body){ toast('请先粘贴标题或正文'); return; }
+  let used=Number(localStorage.getItem(LS_QUOTA)||0);
+  if(freeLeft<=0){ toast('今日免费次数已用完，付费通道尚未接入，体验模式继续可用'); }
+  else { localStorage.setItem(LS_QUOTA,used+1); loadQuota(); }
+  const res=analyze(title,body,$('f-platform').value);
+  renderReport(res);
+  saveHistory(title,res.score,res.high);
+  $('report').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function doClean(){
+  if(!lastResult) return;
+  $('cleanPreview').textContent=lastResult.cleanText;
+  $('cleanWrap').classList.remove('hidden');
+  toast(lastResult.changes ? `已替换 ${lastResult.changes} 处高风险/营销表述并优化断句` : '未发现需要替换的词，已优化断句');
+  $('cleanWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ============ 绑定 ============ */
+$('btnCheck').addEventListener('click',runCheck);
+$('btnClean').addEventListener('click',doClean);
+$('f-title').addEventListener('input',()=>$('titleLen').textContent=`${$('f-title').value.length} / 64 字`);
+$('f-body').addEventListener('input',()=>{
+  const v=$('f-body').value;
+  $('bodyLen').textContent=`${v.length} 字`;
+  $('paraInfo').textContent=`${v.split(/\n+/).filter(s=>s.trim()).length} 段`;
+});
+document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{
+  const s=SAMPLES[b.dataset.sample];
+  $('f-title').value=s.title; $('f-body').value=s.body; $('f-platform').value=s.platform;
+  $('f-title').dispatchEvent(new Event('input')); $('f-body').dispatchEvent(new Event('input'));
+  runCheck();
+}));
+$('btnCopyClean').addEventListener('click',()=>copyText(lastResult.cleanText,'净化稿已复制'));
+$('btnCopyReport').addEventListener('click',()=>{
+  const r=lastResult;
+  const txt=`【稿前检 · 体检报告】\n评分：${r.score}/100（${r.verdict}）\n高风险 ${r.high} 项 / 需修改 ${r.mid} 项 / 适老化 ${r.readGrade}\n\n命中明细：\n`+
+    r.hits.map((h,i)=>`${i+1}. [${h.level}] ${h.cat}｜${h.word}（${h.where}）\n   ${h.advice}`).join('\n')+
+    `\n\n平台适配：\n`+r.checks.map(c=>`- ${c.name}：${c.msg}`).join('\n');
+  copyText(txt,'体检报告已复制');
+});
+$('btnHighlight').addEventListener('click',()=>{
+  $('hlWrap').classList.toggle('hidden');
+  if(!$('hlWrap').classList.contains('hidden')) $('hlWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('btnPro').addEventListener('click',()=>toast('早鸟意向已记录在本机；支付通道接入后可从这里开通'));
+$('btnTeam').addEventListener('click',()=>toast('团队版说明：¥299/月 · 10 席位，正式开通需接入账号与支付系统'));
+$('history').addEventListener('click',e=>{
+  const b=e.target.closest('[data-h]'); if(!b) return;
+  const arr=JSON.parse(localStorage.getItem(LS_HIST)||'[]'); const item=arr[Number(b.dataset.h)];
+  if(item){ toast(`已载入「${item.t}」历史评分 ${item.s} 分，请重新粘贴原文体检`); }
+});
+
+/* 推广素材包渲染：自动填入当前线上地址 */
+const liveUrl = location.href.split('#')[0];
+$('promoCards').innerHTML = PROMOS.map((p,i)=>{
+  const text = p.text.replace(/（粘贴上线链接）|（paste live URL）/g, liveUrl);
+  return `<div class="card promo"><h3>${p.name}</h3><p class="desc">${p.desc}</p><pre>${esc(text)}</pre><button class="btn sm" data-copy="${i}">复制文案</button></div>`;
+}).join('');
+$('promoCards').addEventListener('click',e=>{
+  const b=e.target.closest('[data-copy]'); if(b){
+    const i=Number(b.dataset.copy);
+    copyText(PROMOS[i].text.replace(/（粘贴上线链接）|（paste live URL）/g, location.href.split('#')[0]),'推广文案已复制');
+  }
+});
+
+loadQuota();
+try{ renderHistory(JSON.parse(localStorage.getItem(LS_HIST)||'[]')); }catch(e){}
+</script>
+</body>
+</html>
